@@ -33,7 +33,7 @@
             font-size: 1rem;
             max-width: 100%;
         }
-        button {
+        button, .btn {
             background-color: #2a9d8f;
             color: #ffffff;
             border: none;
@@ -42,14 +42,24 @@
             font-size: 1rem;
             cursor: pointer;
             margin-top: 20px;
+            text-decoration: none;
+            display: inline-block;
         }
-        button:hover {
+        button:hover, .btn:hover {
             background-color: #21867a;
         }
-        .result {
+        .btn-secondary {
+            background-color: #444444;
+        }
+        .btn-secondary:hover {
+            background-color: #555555;
+        }
+        .samples {
             margin-top: 40px;
-            font-size: 1.3rem;
-            font-weight: 600;
+        }
+        .samples p {
+            color: #cccccc;
+            margin-bottom: 4px;
         }
         .file-name {
             color: #cccccc;
@@ -61,6 +71,21 @@
             max-height: 300px;
             margin: 16px auto;
             border-radius: 4px;
+        }
+        .sample-preview {
+            display: block;
+            max-width: 300px;
+            max-height: 300px;
+            margin: 16px auto;
+            border-radius: 4px;
+        }
+        .result {
+            margin-top: 40px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        .result.uncertain {
+            color: #f4a261;
         }
     </style>
 </head>
@@ -77,8 +102,18 @@
         <button type="submit">Predict</button>
     </form>
 
+    <div class="samples">
+        <p>Or try a sample X-ray:</p>
+        <a class="btn btn-secondary" href="/sample/normal">NORMAL sample</a>
+        <a class="btn btn-secondary" href="/sample/pneumonia">PNEUMONIA sample</a>
+    </div>
+
+    {% if sample_url %}
+    <img class="sample-preview" src="{{ sample_url }}" alt="Sample X-ray">
+    {% endif %}
+
     {% if result %}
-    <div class="result">{{ result }}</div>
+    <div class="result {% if 'UNCERTAIN' in result %}uncertain{% endif %}">{{ result }}</div>
     {% endif %}
 
     <script>
