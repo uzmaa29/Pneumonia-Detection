@@ -7,3 +7,4 @@ kaggle.json
 best_model.keras
 pneumonia_cnn_backup.keras
 pneumonia_cnn_small.keras
+history.db
