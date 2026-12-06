@@ -133,6 +133,30 @@ def sample(kind):
 def history():
     return render_template('history.html', rows=fetch_history())
 
+MODEL_INFO = {
+    'accuracy': 86.5,
+    'auc': 0.925,
+    'normal_recall': 88,
+    'pneumonia_recall': 85,
+    'confusion': {'tn': 207, 'fp': 27, 'fn': 57, 'tp': 333},
+    'architecture': '3 Conv2D blocks (32, 64, 128 filters), each with BatchNormalization and MaxPooling, then Dense(128), Dropout(0.5), and a sigmoid output',
+    'input': '224 x 224 RGB images, scaled to 0 to 1',
+    'split': '4,163 training, 1,053 validation (patient-grouped, taken from train/), 624 test',
+    'training': 'Adam (learning rate 1e-3), binary cross-entropy, EarlyStopping, ReduceLROnPlateau. Saved weights are from epoch 6.',
+    'uncertain_band': '0.4 to 0.6 (provisional, not yet checked on the validation set)',
+    'limitations': [
+        'Results come from one dataset and haven\'t been checked on data from other hospitals, scanners, or patient groups.',
+        'Validation accuracy swung a lot between epochs, so results can change between runs.',
+        'The model misses some pneumonia cases (57 in the test set).',
+        'This is for local demonstration only. It has no authentication or logging.',
+    ],
+}
+
+
+@app.route('/model-info')
+def model_info():
+    return render_template('model_info.html', info=MODEL_INFO)
+
 
 init_db()
 
