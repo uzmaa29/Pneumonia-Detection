@@ -4,7 +4,7 @@ a deep learning project that sorts chest x-ray images into **NORMAL**, **PNEUMON
 
 > **for educational use only.** this is not a medical tool and should never be used to diagnose pneumonia or decide treatment.
 
-**video demo:** [PLACEHOLDER: add link or embed here]
+**video demo:** [v]
 
 ## features
 
