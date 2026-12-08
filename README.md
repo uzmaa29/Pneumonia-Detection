@@ -1,86 +1,108 @@
-# Pneumonia Detection from Chest X-Rays
+# pneumonia detection from chest x-rays
 
-A deep learning project that classifies chest X-ray images as **NORMAL** or **PNEUMONIA**. It has a Keras CNN trained from scratch, a Flask web app that serves it, and an earlier fastai ResNet50 notebook for reference.
+a deep learning project that sorts chest x-ray images into **NORMAL**, **PNEUMONIA** or **UNCERTAIN**. it has a keras cnn i trained from scratch, a flask web app that runs it, and my earlier fastai resnet50 notebook for reference.
 
-> **For educational use only.** This is not a medical tool and must not be used to diagnose pneumonia or guide treatment.
+> **for educational use only.** this is not a medical tool and should never be used to diagnose pneumonia or decide treatment.
 
-**Video demonstration:** [v]
+**video demo:** [PLACEHOLDER: add link or embed here]
 
-## Repository contents
+## features
 
-| File | Purpose |
+- **upload one or more x-rays** and get a prediction for each (up to 20 files at once).
+- **try a sample x-ray** in one click (one normal and one pneumonia example are included).
+- **uncertain band:** if the prediction is between 0.4 and 0.6, it says UNCERTAIN instead of forcing an answer. these thresholds are provisional.
+- **prediction history** at `/history`, saved in a local sqlite database.
+- **model info page** at `/model-info` with test metrics, confusion matrix and limitations.
+- **json api** if you want to use it from another program (see below).
+
+## repository contents
+
+| file | purpose |
 | --- | --- |
-| `notebooks/pneumonia_cnn.ipynb` | Keras CNN: data loading, patient-grouped split, training, test evaluation (Colab) |
-| `models/pneumonia_cnn.keras` | Trained Keras model used by the Flask app |
-| `app.py` | Flask app: upload page and `/predict` route |
-| `templates/index.html` | Upload page |
-| `requirements.txt` | Python packages for the Flask app |
-| `notebooks/pneumonia_prediction.ipynb` | fastai ResNet50 notebook (earlier experiment, for reference) |
+| `app.py` | flask app: upload, samples, history, model info and json endpoints |
+| `templates/index.html` | upload page with results |
+| `templates/history.html` | prediction history page |
+| `templates/model_info.html` | model info page |
+| `models/pneumonia_cnn.keras` | trained keras model the app uses |
+| `static/samples/` | two sample x-rays for the sample buttons |
+| `notebooks/pneumonia_cnn.ipynb` | keras cnn: data loading, patient-grouped split, training, test evaluation (colab) |
+| `notebooks/pneumonia_prediction.ipynb` | fastai resnet50 notebook (my earlier experiment, for reference) |
+| `requirements.txt` | python packages for the app |
 
-## Dataset
+## dataset
 
-[Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) by Paul Mooney on Kaggle. See the dataset page for its license and terms.
+[Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) by Paul Mooney on kaggle. check the dataset page for its license and terms.
 
-## Keras CNN method
+## how the keras cnn works
 
-- **Input:** 224 x 224 RGB images, scaled to 0 to 1.
-- **Model:** three Conv2D blocks (32, 64, 128 filters), each with BatchNormalization and MaxPooling, then Flatten, Dense(128), Dropout(0.5), and a sigmoid output.
-- **Augmentation:** small rotation, zoom, and horizontal flip, applied during training only.
-- **Class imbalance:** class weights computed from the training set.
-- **Split:** validation is taken from `train/` with a patient-grouped split, so no patient appears in both training and validation. The `test/` folder is used once, for the final evaluation.
-- **Training:** Adam (learning rate 1e-3), binary cross-entropy, EarlyStopping, ReduceLROnPlateau, and ModelCheckpoint.
+- **input:** 224 x 224 rgb images, scaled to 0 to 1.
+- **model:** three conv2d blocks (32, 64, 128 filters), each with batchnormalization and maxpooling, then flatten, dense(128), dropout(0.5) and a sigmoid output.
+- **augmentation:** small rotation, zoom and horizontal flip, only during training.
+- **class imbalance:** class weights calculated from the training set.
+- **split:** validation comes from `train/` with a patient-grouped split, so no patient shows up in both training and validation. the `test/` folder is used only once, for the final evaluation.
+- **training:** adam (learning rate 1e-3), binary cross-entropy, earlystopping, reducelronplateau and modelcheckpoint.
 
-Split sizes: 4,163 training, 1,053 validation, and 624 test images.
+split sizes: 4,163 training, 1,053 validation and 624 test images.
 
-## Results
+## results
 
-Trained on Google Colab with a T4 GPU. The saved weights are from epoch 6, the best validation loss.
+trained on google colab with a t4 gpu. the saved weights are from epoch 6, which had the best validation loss.
 
-**Test set (624 images, not used for training or tuning):**
+**test set (624 images, not used for training or tuning):**
 
-| Metric | Value |
+| metric | value |
 | --- | --- |
-| Accuracy | 86.5% |
-| AUC | 0.925 |
-| NORMAL recall | 88% (207 of 234) |
-| PNEUMONIA recall | 85% (333 of 390) |
+| accuracy | 86.5% |
+| auc | 0.925 |
+| normal recall | 88% (207 of 234) |
+| pneumonia recall | 85% (333 of 390) |
 
-Confusion matrix (rows are true labels):
+confusion matrix (rows are true labels):
 
-| | Predicted NORMAL | Predicted PNEUMONIA |
+| | predicted normal | predicted pneumonia |
 | --- | --- | --- |
-| **True NORMAL** | 207 | 27 |
-| **True PNEUMONIA** | 57 | 333 |
+| **true normal** | 207 | 27 |
+| **true pneumonia** | 57 | 333 |
 
-An earlier fastai run reported 97.57%, but that split put images from the same patients into both training and validation, so it overstated performance. The numbers above are the reliable ones.
+my earlier fastai run showed 97.57%, but in that split images from the same patients were in both training and validation, so it made the model look better than it is. the numbers above are the real ones.
 
-## Limitations
+## limitations
 
-- Results come from one dataset. They haven't been checked on data from other hospitals, scanners, or patient groups.
-- Validation accuracy swung a lot between epochs, so results can change between runs.
-- The model misses some pneumonia cases (57 in the test set). Missed cases matter most in a clinical setting.
-- The Flask app is for local demonstration only. It has no authentication and no logging.
+- everything comes from one dataset. i haven't checked it on data from other hospitals, scanners or patient groups.
+- validation accuracy jumped around a lot between epochs, so results can change from run to run.
+- the model misses some pneumonia cases (57 in the test set). in a clinical setting those misses matter the most.
+- i haven't checked the uncertain band (0.4 to 0.6) against the validation set yet.
+- the flask app is for local demos only. it has no authentication and debug mode is on.
 
-## Run the Flask app
+## run the flask app
 
-Requires Python 3.12.
+needs python 3.12.
 
 ```bash
 python -m venv .venv
-.venv\Scripts\Activate.ps1        # Windows PowerShell
+.venv\Scripts\Activate.ps1        # windows powershell
 pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:5000, upload a chest X-ray, and click **Predict**.
+open http://127.0.0.1:5000. the first run creates `history.db` in the project folder.
 
-## Train the model
+## json api
 
-1. Open `notebooks/pneumonia_cnn.ipynb` in Google Colab.
-2. Select a GPU runtime (Runtime → Change runtime type → T4 GPU).
-3. Put your Kaggle API key in `kaggle.json` at `/content/`. Don't commit this file.
-4. Run the cells in order. The notebook downloads the dataset, trains the model, evaluates on the test set, and saves `pneumonia_cnn.keras`. Move that file to `models/` before running the app.
+add `?format=json` to a url, or send the header `Accept: application/json`.
 
-## Tech stack
+- `POST /predict` with one or more files under the form field `file` returns `{"results": [...]}`.
+- `GET /sample/normal` or `GET /sample/pneumonia` returns one result object.
 
-Python · TensorFlow / Keras · Flask · NumPy · Pillow · pandas · scikit-learn · fastai · Google Colab · Kaggle API
+each result has `filename`, `label` and `probability`, or an `error` message if a file isn't a valid image.
+
+## train the model
+
+1. open `notebooks/pneumonia_cnn.ipynb` in google colab.
+2. pick a gpu runtime (runtime → change runtime type → t4 gpu).
+3. put your kaggle api key in `kaggle.json` at `/content/`. don't commit this file.
+4. run the cells in order. the notebook downloads the dataset, trains the model, evaluates on the test set and saves `pneumonia_cnn.keras`. move that file to `models/` before running the app.
+
+## tech stack
+
+python · tensorflow / keras · flask · numpy · pillow · sqlite · pandas · scikit-learn · fastai (reference notebook) · google colab · kaggle api
